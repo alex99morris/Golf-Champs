@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf Champs Team Picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    h1 {
+        font-size: 32px;
+        color: #2c3e50;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        color: #7f8c8d;
+        font-size: 14px;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+        font-size: 18px;
+        color: #2c3e50;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card h2::before {
+        width: 4px;
+        height: 4px;
+        background: #3498db;
+        border-radius: 50%;
+        content: '';
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #34495e;
+        margin-bottom: 6px;
+    }
+
+    input[type="file"],
+    input[type="number"],
+    input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #bdc3c7;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+
+    input[type="file"]:focus,
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .file-input-wrapper {
+        position: relative;
+    }
+
+    .file-input-label {
+        display: block;
+        padding: 10px 12px;
+        background: #ecf0f1;
+        border: 1px dashed #bdc3c7;
+        border-radius: 6px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .file-input-label:hover {
+        background: #d5dbdb;
+        border-color: #95a5a6;
+    }
+
+    input[type="file"] {
+        display: none;
+    }
+
+    .file-name {
+        display: block;
+        font-size: 12px;
+        color: #27ae60;
+        margin-top: 4px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    }
+
+    .btn-primary:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-secondary {
+        background: #27ae60;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #229954;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+    }
+
+    .status {
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .status.success {
+        background: #d5f4e6;
+        color: #27ae60;
+        border-left: 4px solid #27ae60;
+    }
+
+    .status.error {
+        background: #fadbd8;
+        color: #c0392b;
+        border-left: 4px solid #c0392b;
+    }
+
+    .status.info {
+        background: #d6eaf8;
+        color: #2980b9;
+        border-left: 4px solid #2980b9;
+    }
+
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 16px;
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #ecf0f1;
+        border-top-color: #3498db;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .results-section {
+        display: none;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 24px;
+        font-size: 13px;
+    }
+
+    th {
+        background: #ecf0f1;
+        padding: 12px;
+        text-align: left;
+        font-weight: 500;
+        color: #34495e;
+        border-bottom: 2px solid #bdc3c7;
+    }
+
+    td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .teams-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .team-card {
+        background: white;
+        border: 1px solid #ecf0f1;
+        border-radius: 8px;
+        padding: 16px;
+        transition: all 0.2s;
+    }
+
+    .team-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .team-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .team-title {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    .team-rank {
+        font-size: 12px;
+        color: #7f8c8d;
+    }
+
+    .player-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        font-size: 12px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .player-row:last-child {
+        border-bottom: none;
+    }
+
+    .player-name {
+        color: #2c3e50;
+        font-weight: 400;
+    }
+
+    .player-stats {
+        color: #7f8c8d;
+        font-size: 11px;
+    }
+
+    .team-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .summary-item {
+        text-align: center;
+    }
+
+    .summary-label {
+        display: block;
+        font-size: 10px;
+        color: #7f8c8d;
+        margin-bottom: 2px;
+    }
+
+    .summary-value {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        color: #2980b9;
+    }
+
+    .controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .controls input {
+        flex: 1;
+    }
+
+    .controls button {
+        flex: 0 0 120px;
+    }
+
+    @media (max-width: 768px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .teams-grid {
+            grid-template-columns: 1fr;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛳ Golf Champs Team Picker</h1>
+            <p class="subtitle">ML-powered player selection for golf tournaments</p>
+        </header>
+
+```
+    <div class="main-grid">
+        <!-- Step 1: Train Model -->
+        <div class="card">
+            <h2>1. Train Model</h2>
+            
+            <div id="train-status"></div>
+            
+            <div class="form-group">
+                <label>Upload historical tournament data (CSV)</label>
+                <div class="file-input-wrapper">
+                    <label class="file-input-label" for="historical-file">
+                        <span id="historical-file-name">Click to select file or drag & drop</span>
+                        <span class="file-name" id="historical-file-display"></span>
+                    </label>
+                    <input type="file" id="historical-file" accept=".csv">
+                </div>
+                <small style="color: #7f8c8d; display: block; margin-top: 6px;">
+                    Columns: player_name, finish_position, world_rank, strokes_gained_tee, strokes_gained_approach, strokes_gained_putting, driving_accuracy_pct, gir_pct, scrambling_pct, recent_form
+                </small>
+            </div>
+
+            <button class="btn-primary" id="train-btn">Train Model</button>
+
+            <div class="loading" id="train-loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">Training...</p>
+            </div>
+        </div>
+
+        <!-- Step 2: Predict Rankings -->
+        <div class="card">
+            <h2>2. Predict Rankings</h2>
+            
+            <div id="predict-status"></div>
+            
+            <div class="form-group">
+                <label>Upload tournament field (CSV)</label>
+                <div class="file-input-wrapper">
+                    <label class="file-input-label" for="tournament-file">
+                        <span id="tournament-file-name">Click to select file or drag & drop</span>
+                        <span class="file-name" id="tournament-file-display"></span>
+                    </label>
+                    <input type="file" id="tournament-file" accept=".csv">
+                </div>
+                <small style="color: #7f8c8d; display: block; margin-top: 6px;">
+                    Same columns as historical data
+                </small>
+            </div>
+
+            <button class="btn-primary" id="predict-btn" disabled>Predict Rankings</button>
+
+            <div class="loading" id="predict-loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">Predicting...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Team Selection -->
+    <div class="card" id="team-selection-card" style="display: none;">
+        <h2>3. Select Team</h2>
+        
+        <div class="controls">
+            <input type="number" id="min-rank" value="100" min="50" max="300" placeholder="Min. rank sum">
+            <button class="btn-secondary" id="find-teams-btn">Find Teams</button>
+        </div>
+
+        <div class="loading" id="teams-loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">Finding teams...</p>
+        </div>
+
+        <div id="teams-status"></div>
+    </div>
+
+    <!-- Results -->
+    <div class="card results-section" id="results-card">
+        <h2>Rankings</h2>
+        <div style="overflow-x: auto;">
+            <table id="rankings-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th style="text-align: center;">Seeded Rank</th>
+                        <th style="text-align: center;">Predicted Finish</th>
+                    </tr>
+                </thead>
+                <tbody id="rankings-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Teams -->
+    <div class="card results-section" id="teams-card">
+        <h2>Recommended Teams</h2>
+        <div class="teams-grid" id="teams-container"></div>
+    </div>
+</div>
+
+<script>
+    let currentRankings = null;
+
+    // File input handlers
+    document.getElementById('historical-file').addEventListener('change', function(e) {
+        const name = e.target.files[0]?.name || 'No file selected';
+        document.getElementById('historical-file-display').textContent = name;
+    });
+
+    document.getElementById('tournament-file').addEventListener('change', function(e) {
+        const name = e.target.files[0]?.name || 'No file selected';
+        document.getElementById('tournament-file-display').textContent = name;
+    });
+
+    // Drag and drop
+    ['historical-file', 'tournament-file'].forEach(id => {
+        const input = document.getElementById(id);
+        const label = input.previousElementSibling;
+        
+        label.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            label.style.background = '#d5dbdb';
+        });
+        
+        label.addEventListener('dragleave', () => {
+            label.style.background = '#ecf0f1';
+        });
+        
+        label.addEventListener('drop', (e) => {
+            e.preventDefault();
+            label.style.background = '#ecf0f1';
+            if (e.dataTransfer.files[0]) {
+                input.files = e.dataTransfer.files;
+                const event = new Event('change', { bubbles: true });
+                input.dispatchEvent(event);
+            }
+        });
+    });
+
+    // Train model
+    document.getElementById('train-btn').addEventListener('click', async function() {
+        const file = document.getElementById('historical-file').files[0];
+        if (!file) {
+            showStatus('train-status', 'Please select a file', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        showLoading('train-loading', true);
+
+        try {
+            const response = await fetch('/api/train', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showStatus('train-status', data.message, 'success');
+                document.getElementById('predict-btn').disabled = false;
+                document.getElementById('team-selection-card').style.display = 'none';
+                currentRankings = null;
+            } else {
+                showStatus('train-status', data.message, 'error');
+            }
+        } catch (error) {
+            showStatus('train-status', 'Error: ' + error.message, 'error');
+        } finally {
+            showLoading('train-loading', false);
+        }
+    });
+
+    // Predict rankings
+    document.getElementById('predict-btn').addEventListener('click', async function() {
+        const file = document.getElementById('tournament-file').files[0];
+        if (!file) {
+            showStatus('predict-status', 'Please select a tournament file', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        showLoading('predict-loading', true);
+
+        try {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                currentRankings = data.rankings;
+                displayRankings(data.rankings);
+                showStatus('predict-status', 'Rankings predicted successfully', 'success');
+                document.getElementById('team-selection-card').style.display = 'block';
+                document.getElementById('results-card').style.display = 'block';
+            } else {
+                showStatus('predict-status', data.message, 'error');
+            }
+        } catch (error) {
+            showStatus('predict-status', 'Error: ' + error.message, 'error');
+        } finally {
+            showLoading('predict-loading', false);
+        }
+    });
+
+    // Find teams
+    document.getElementById('find-teams-btn').addEventListener('click', async function() {
+        if (!currentRankings) {
+            showStatus('teams-status', 'No rankings available', 'error');
+            return;
+        }
+
+        const minRank = parseInt(document.getElementById('min-rank').value) || 100;
+
+        showLoading('teams-loading', true);
+
+        try {
+            const response = await fetch('/api/teams', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    rankings: currentRankings,
+                    min_rank_sum: minRank
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                displayTeams(data.teams);
+                showStatus('teams-status', `Found ${data.teams.length} teams`, 'success');
+                document.getElementById('teams-card').style.display = 'block';
+            } else {
+                showStatus('teams-status', data.message, 'error');
+            }
+        } catch (error) {
+            showStatus('teams-status', 'Error: ' + error.message, 'error');
+        } finally {
+            showLoading('teams-loading', false);
+        }
+    });
+
+    function displayRankings(rankings) {
+        const tbody = document.getElementById('rankings-body');
+        tbody.innerHTML = rankings.map(p => `
+            <tr>
+                <td>${p.player_name}</td>
+                <td style="text-align: center;">${p.seeded_rank}</td>
+                <td style="text-align: center;">${p.predicted_finish.toFixed(1)}</td>
+            </tr>
+        `).join('');
+    }
+
+    function displayTeams(teams) {
+        const container = document.getElementById('teams-container');
+        container.innerHTML = teams.map((team, idx) => `
+            <div class="team-card">
+                <div class="team-header">
+                    <span class="team-title">Team ${idx + 1}</span>
+                    <span class="team-rank">Rank: ${team.rank_sum}</span>
+                </div>
+                ${team.players.map((player, i) => `
+                    <div class="player-row">
+                        <span class="player-name">${player}</span>
+                        <span class="player-stats">Rank ${team.seeded_ranks[i]}</span>
+                    </div>
+                `).join('')}
+                <div class="team-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">Total predicted</span>
+                        <span class="summary-value">${team.predicted_score}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Avg per player</span>
+                        <span class="summary-value">${team.avg_finish}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showStatus(elementId, message, type) {
+        const el = document.getElementById(elementId);
+        el.innerHTML = `<div class="status ${type}">${message}</div>`;
+    }
+
+    function showLoading(elementId, show) {
+        document.getElementById(elementId).style.display = show ? 'block' : 'none';
+    }
+</script>
+```
+
+</body>
+</html>
