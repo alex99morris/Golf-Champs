@@ -1,0 +1,367 @@
+# Golf Champs Player Selection Tool – Non-Betting Use
+
+## What This Tool Does (For You)
+
+You input:
+- **Historical performance data** (past tournament results + player stats)
+- **Tournament field** (this week's golfers + current season stats)
+
+The tool outputs:
+- **Predicted rankings** (who's likely to play best this week)
+- **Suggested 4-player selections** (best combinations for your purposes)
+
+**Use case:** Picking a foursome for a club event, selecting players for a golf trip, building a team for a tournament, or simply analyzing who's playing well this week.
+
+---
+
+## Key Difference from Betting
+
+You don't need to worry about:
+- ~~Seeded ranks (betting odds weighting)~~
+- ~~Rank sum constraints (Golf Champs rules)~~
+- ~~Missed-cut penalties~~
+- ~~Payout odds~~
+
+Instead, focus on:
+- **Predicted finish position** (lower = better player this week)
+- **Playing style match** (consistent vs. streaky)
+- **Course suitability** (if known)
+- **Tournament context** (major vs. regular event)
+
+---
+
+## Simple Usage: 3-Step Process
+
+### Step 1: Gather Historical Data
+
+You need past tournament results for players you care about. From PGA Tour or ESPN:
+
+**Essential columns:**
+- `player_name` – Full name
+- `finish_position` – 1st, 2nd, missed cut, etc.
+- `world_rank` – Their ranking at tournament time
+- `strokes_gained_tee` – Off-the-tee performance
+- `strokes_gained_approach` – Approach shots
+- `strokes_gained_putting` – Putting
+- `driving_accuracy_pct` – Drive accuracy
+- `gir_pct` – Greens in regulation %
+- `scrambling_pct` – Recovery from misses
+- `recent_form` – Average finish last 10 events
+
+**Example:** 20–50 tournaments × 10–15 key golfers = 200–750 historical records
+
+### Step 2: Run the App
+
+```bash
+python app.py
+# Open http://localhost:5000
+```
+
+**Section 1: Train Model**
+- Upload your historical data (CSV)
+- Click "Train Model"
+- Wait 10–30 seconds
+- Status: "Model trained on X records"
+
+**Section 2: Predict Rankings**
+- Upload this week's tournament field (same format)
+- Click "Predict Rankings"
+- See table of players ranked by predicted performance
+
+**Section 3: Select Team**
+- Ignore "Min. rank sum" (that's for betting)
+- Just look at the rankings
+- Top 4 are your best predictions
+
+### Step 3: Make Your Selection
+
+Look at the **Predicted Ranking** table:
+- **Top 4 = your best players this week**
+- Choose based on predicted finish (lower = better)
+- Consider secondary factors (course knowledge, form trends)
+
+**Example output:**
+```
+Rank | Player          | Predicted Finish
+-----|-----------------|------------------
+1    | Rory McIlroy    | 8.3
+2    | Jon Rahm        | 9.1
+3    | Scottie Scheffler | 9.7
+4    | Viktor Hovland  | 11.2
+```
+
+→ **Pick:** McIlroy, Rahm, Scheffler, Hovland (your 4-player team)
+
+---
+
+## Removing the "Rank Sum" Constraint
+
+The app was built for Golf Champs betting (rank ≥100), but you don't need that constraint.
+
+**In the app:** Just ignore the "Min. rank sum" field. It defaults to 100, which is fine—the top 4 will naturally satisfy it.
+
+**If you want to modify the code** (advanced):
+
+In `app.py`, find the `find_teams()` function and change:
+
+```python
+# OLD (for betting):
+if rank_sum >= min_rank_sum:
+    valid_teams.append(team)
+
+# NEW (for selection, just take top 4):
+# Remove the constraint entirely
+valid_teams.append(team)
+```
+
+Then the app will show all possible 4-player combinations ranked by predicted score, not filtered by rank.
+
+---
+
+## Practical Use Cases
+
+### **1. Club Tournament Selection**
+- You're picking 4 golfers to represent your club
+- Upload PGA Tour data for last 20 tournaments
+- App predicts who's in best form
+- Pick the top 4
+
+### **2. Golf Trip Team Building**
+- Organizing a 4-some for a trip with friends
+- Want to balance skill/entertainment
+- Upload historical data for your friend group
+- Predictions help you balance teams fairly
+
+### **3. Weekly Fantasy Golf** (non-money)
+- Playing free fantasy golf league
+- Want to pick best roster
+- Use predictions to select consistently high-performers
+
+### **4. Tournament Analysis**
+- Analyzing a major tournament (Masters, US Open, etc.)
+- Curious who's likely to play well
+- Run predictions → compare to actual results
+- Track model accuracy over time
+
+### **5. Coaching/Training**
+- You coach golfers
+- Want to identify player strengths/weaknesses
+- Use stats to inform training focus
+- Track improvement over seasons
+
+---
+
+## Data You Need (Practical Path)
+
+### **Minimal Viable Dataset** (30 min work)
+
+Pick **10 golfers you care about** (e.g., your club members or a tournament field)
+
+Go to **PGA Tour website** (https://www.pgatour.com/stats):
+1. Select a season (e.g., 2024 Regular Season)
+2. For each golfer, note their stats:
+   - Finish positions in recent events (last 10)
+   - Strokes gained metrics (available on PGA Tour)
+   - Driving accuracy, GIR %, scrambling %
+
+3. Create a CSV:
+```csv
+player_name,tournament,finish_position,world_rank,strokes_gained_tee,strokes_gained_approach,strokes_gained_putting,driving_accuracy_pct,gir_pct,scrambling_pct,recent_form
+Rory McIlroy,Masters 2024,5,1,0.52,0.61,0.34,68.5,72.1,65.2,22.5
+Rory McIlroy,US Open 2024,12,1,0.45,0.55,0.28,67.2,70.8,64.1,21.0
+...
+```
+
+4. Upload to app → get predictions
+
+**Time investment:** ~30 minutes per season
+
+---
+
+## Interpretation Guide
+
+### **What "Predicted Finish" Means**
+
+Lower number = model thinks they'll place better (more competitive this week)
+
+```
+Predicted Finish | Interpretation
+-----------------|-----------------------
+5–10            | Top contender, strong form
+10–20           | Solid performer, reliable
+20–40           | Mid-pack, inconsistent
+40+             | Playing poorly or unlucky
+```
+
+### **Confidence Levels**
+
+- **Very high confidence:** Player in top 5 both predicted and recent form
+- **High confidence:** Predicted top 10, strong recent results
+- **Medium confidence:** Predicted top 20, average recent form
+- **Low confidence:** Predicted 20+, inconsistent recent form
+
+### **Red Flags (Don't Pick)**
+
+- Recent form score > 30 (averaging 30th place last 10 events)
+- Missing recent tournaments (injury/withdrawal)
+- GIR % < 60% (high missed-cut risk)
+- Drastic recent decline in strokes gained metrics
+
+---
+
+## Workflow for Weekly Selection
+
+```
+Monday:
+├─ Gather this week's tournament field
+├─ Get latest player stats from PGA Tour
+└─ Create "tournament_this_week.csv"
+   
+Tuesday:
+├─ Run app: python app.py
+├─ Train model (upload historical data)
+├─ Predict rankings (upload field)
+└─ Review top 4 predicted players
+   
+Wednesday:
+├─ Cross-check predictions vs. recent form
+├─ Consider course-specific factors
+├─ Make final 4-player selection
+└─ Place entry (if competing) or announce team
+```
+
+---
+
+## Beyond Predictions: Adding Context
+
+The model gives you **relative rankings**, but you should also consider:
+
+### **1. Course Fit**
+- Does top-ranked player have good history at this course?
+- Some courses suit certain styles (long hitters vs. short-game players)
+- PGA Tour website has course-specific stats
+
+### **2. Recent Form** (Beyond the Model)
+- Model uses last 10 events, but is player trending up or down?
+- Watch for injury comebacks (weak recent form, strong historically)
+- Monitor news for withdrawals/health issues
+
+### **3. Playing Style**
+- Aggressive (high variance, high ceiling/floor)
+- Conservative (steady, reliable)
+- For team balance, mix styles
+
+### **4. Head-to-Head**
+- If selecting between two similar-ranked players, check who plays better against each other
+- PGA Tour has H2H records
+
+### **5. Tournament Type**
+- Major vs. regular PGA Tour event
+- Playoffs (pressure situations)
+- International events (different fields)
+
+---
+
+## FAQ for Non-Betting Use
+
+**Q: Why do I need historical data?**
+A: The model learns patterns. "Players with +0.5 strokes gained approach tend to finish top 20." Without history, it can't learn.
+
+**Q: Can I use just 10 tournaments of history?**
+A: Yes, but predictions are noisier. Ideally 50+ for reliability.
+
+**Q: What if a player is new to the PGA Tour?**
+A: Use their college or European tour stats. Strokes gained metrics are universal.
+
+**Q: How accurate are the predictions?**
+A: Expect ±10–15 place error on individual predictions. **Relative ranking** (who beats whom) is more reliable than absolute finish.
+
+**Q: What if my tournament isn't PGA Tour?**
+A: Model still works. Any golf tournament data (club, regional, international) works as long as you have stats.
+
+**Q: Can I use this for amateur golfers?**
+A: Yes. Input their handicap scores, fairway hits, GIR %, etc. Model will rank them by predicted relative performance.
+
+**Q: Should I trust the predictions 100%?**
+A: No. Use as a **tie-breaker** and **conversation starter**. Your domain knowledge of the golfers matters too.
+
+---
+
+## Example: Picking for a Club Event
+
+**Your club tournament:** 24 players, you pick top 4 to represent your club
+
+**Your data:**
+- Last 8 club events, each player's scores
+- Their world rankings (if known)
+- Any strokes gained data (if tracked locally)
+
+**Your CSV:**
+```csv
+player_name,event_date,finish_position,handicap,score_relative_par,driving_fairways_pct,gir_pct,putts_per_round,recent_form
+John Smith,2024-01-15,3,-5,72,65,72,29,18.5
+John Smith,2024-02-12,7,-5,75,62,68,31,21.0
+...
+```
+
+**App predicts:** John Smith has predicted_finish=8.2, ranked #1
+
+**Your decision:**
+- John is form player
+- But check: Is he playing this specific course well? Any injuries?
+- Confirm he's available (not traveling)
+- **Pick John as your #1**
+
+**Repeat for #2, #3, #4** → You have your 4-player team
+
+---
+
+## Improving Predictions Over Time
+
+Each week you use the tool:
+
+1. **Log actual results** (how each player finished)
+2. **Compare vs. predictions** (was the model right?)
+3. **Retrain next week** with new data
+4. **Track accuracy** (did top 4 predictions finish top?)
+
+**Example tracking:**
+```
+Week 1: Predicted Top 4 → Actually finished: 2nd, 5th, 8th, 12th (good!)
+Week 2: Predicted Top 4 → Actually finished: 1st, 4th, 21st, 35th (model too optimistic on #3, #4)
+Week 3: Adjusted model based on feedback → Better predictions
+```
+
+---
+
+## Simple Modification: Skip "Rank Sum"
+
+If you want, you can modify the app to **just show top 4 by predicted score** without the team combinations:
+
+**In `app.py`, replace `find_teams()` with:**
+
+```python
+def get_top_players(self, ranked_df, num_players=4):
+    """Simply return top N players"""
+    return ranked_df.head(num_players)[['player_name', 'seeded_rank', 'predicted_finish']]
+```
+
+Then in the API:
+```python
+@app.route('/api/top-players', methods=['POST'])
+def get_top():
+    top_4 = picker.get_top_players(ranked_df, num_players=4)
+    return jsonify({'success': True, 'players': top_4.to_dict('records')})
+```
+
+**But honestly, the current app works fine as-is.** Just use the top 4 from the rankings table and ignore the "teams" section.
+
+---
+
+## Final Thought
+
+This tool transforms golf from **subjective guessing** ("I think Rory will play well") to **data-informed selection** ("Based on recent form + historical performance, Rory has a predicted finish of 8.3, ranked #1 this week").
+
+You're still making the final call—the model is your advisor, not your boss.
+
+Good luck with your selections! 🏌️
